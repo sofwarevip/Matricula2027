@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Dirección - Matrículas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800">
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzRaAFXvS1uYeUJFD90sMOlWgwax8OiNZSqgMiCOHnMXRTV2KZAfkZzPYfZNvpMaHfI/exec";
+  </script>
+
+  <!-- MODAL MODERNO DE ALERTA / CONFIRMACIÓN -->
+  <div id="customModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
+      <div id="modalIconBox" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl"></div>
+      <h3 id="modalTitle" class="text-xl font-bold text-slate-800 mb-2"></h3>
+      <p id="modalMsg" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div id="modalButtons" class="flex gap-3 justify-center"></div>
+    </div>
+  </div>
+
+  <!-- LOADER MODERNO -->
+  <div id="loader" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center">
+      <div class="animate-spin rounded-full h-11 w-11 border-4 border-amber-100 border-t-amber-500 mb-3"></div>
+      <p id="loaderText" class="text-sm font-semibold text-slate-700">Procesando solicitud...</p>
+    </div>
+  </div>
+
+  <!-- NAVBAR DIRECCIÓN -->
+  <nav class="bg-slate-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-user-shield text-2xl text-amber-400"></i>
+        <span id="navColegio" class="font-bold text-lg tracking-wide">Administración de Matrículas</span>
+      </div>
+      <div id="menuDir" class="hidden flex items-center space-x-2">
+        <button onclick="cambiarTabDir('tabGestion')" id="btnTabGestion" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold transition">
+          <i class="fas fa-tasks mr-1"></i> Gestión y Cupos
+        </button>
+        <button onclick="cambiarTabDir('tabConfig')" id="btnTabConfig" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition">
+          <i class="fas fa-cog mr-1"></i> Configuración
+        </button>
+        <button onclick="cerrarSesionDir()" title="Cerrar Sesión" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white text-sm transition">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto p-4 mt-6 mb-12">
+
+    <!-- LOGIN DIRECTORA -->
+    <section id="vistaLoginDirectora" class="max-w-md mx-auto bg-white rounded-2xl shadow-md p-8 text-center mt-8">
+      <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h2 class="text-2xl font-bold mb-2">Acceso Dirección</h2>
+      <p class="text-slate-500 text-sm mb-6">Ingrese su clave administrativa para gestionar vacantes y configuración.</p>
+      <input type="password" id="inputClaveDir" onkeydown="if(event.key==='Enter') loginDirectora()" placeholder="Contraseña" class="w-full border-2 border-slate-300 rounded-xl p-3 mb-4 text-center focus:border-amber-500 outline-none">
+      <button onclick="loginDirectora()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow transition">Ingresar</button>
+    </section>
+
+    <!-- PANEL PRINCIPAL DIRECTORA -->
+    <section id="vistaPanelDirectora" class="hidden space-y-6">
+
+      <!-- PESTAÑA 1: GESTIÓN DE CUPOS Y MATRÍCULAS -->
+      <div id="tabGestion" class="space-y-6">
+        <!-- Resumen de Cupos con colores pastel distintos -->
+        <div class="bg-white rounded-2xl shadow-md p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-slate-800"><i class="fas fa-th-list mr-2 text-blue-600"></i>Disponibilidad de Vacantes</h2>
+            <button onclick="recargarDatosSinSalir()" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition">
+              <i class="fas fa-sync-alt mr-1"></i>Actualizar datos
+            </button>
+          </div>
+          <div id="gridCupos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Asignar Cupo -->
+        <div class="bg-white rounded-2xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-slate-800 mb-4"><i class="fas fa-user-plus mr-2 text-emerald-600"></i>Asignar Nuevo Cupo</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Grado / Aula a Asignar</label>
+              <select id="selGradoAsignar" class="w-full border rounded-xl p-2.5 bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Padre/Apoderado</label>
+              <input type="text" id="dirApoderado" placeholder="Ej: Juan Pérez" class="w-full border rounded-xl p-2.5">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Celular WhatsApp (9 dígitos)</label>
+              <input type="tel" id="dirCelular" placeholder="Ej: 987654321" class="w-full border rounded-xl p-2.5">
+            </div>
+          </div>
+          <button onclick="asignarCupo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+            Reservar Cupo y Generar Enlace
+          </button>
+
+          <!-- Resultado WhatsApp -->
+          <div id="boxWhatsApp" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+              <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded">CÓDIGO GENERADO: <span id="resCodigo"></span></span>
+              <p class="text-sm text-emerald-900 mt-2">Vacante reservada. Haz clic en el botón para enviar el link y código al padre:</p>
+            </div>
+            <a id="btnEnviarWA" href="#" target="_blank" class="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-3 rounded-xl shadow flex items-center gap-2 whitespace-nowrap">
+              <i class="fab fa-whatsapp text-2xl"></i> Enviar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- Lista de Matrículas -->
+        <div class="bg-white rounded-2xl shadow-md p-6 overflow-x-auto">
+          <h2 class="text-xl font-bold text-slate-800 mb-4"><i class="fas fa-clipboard-check mr-2 text-blue-600"></i>Seguimiento de Matrículas</h2>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b">
+                <th class="p-3">Código</th>
+                <th class="p-3">Grado</th>
+                <th class="p-3">Apoderado / Alumno</th>
+                <th class="p-3">Estado</th>
+                <th class="p-3">Voucher</th>
+                <th class="p-3">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tablaMatriculas" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: CONFIGURACIÓN DE GRADOS, VACANTES Y LISTAS DE ÚTILES (PDF) -->
+      <div id="tabConfig" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-slate-800 mb-4"><i class="fas fa-school mr-2 text-amber-500"></i>Datos Generales del Colegio</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nombre de la Institución</label>
+              <input type="text" id="cfgColegio" class="w-full border rounded-xl p-2.5">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Clave de Acceso Dirección</label>
+              <input type="text" id="cfgClave" class="w-full border rounded-xl p-2.5">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">URL del Portal de Padres (El link que se envía por WhatsApp)</label>
+              <input type="url" id="cfgUrlPadres" placeholder="https://dcolorescollege-cmyk.github.io/matricula/" class="w-full border rounded-xl p-2.5">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cuentas Bancarias / Yape / Plin (Se muestra al padre)</label>
+              <textarea id="cfgPagos" rows="2" class="w-full border rounded-xl p-2.5"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800"><i class="fas fa-layer-group mr-2 text-blue-600"></i>Grados / Años, Vacantes y Listas de Útiles (PDF)</h2>
+              <p class="text-xs text-slate-500">Edita los años/grados, vacantes totales y sube el archivo PDF de lista de útiles para cada grado.</p>
+            </div>
+            <button onclick="agregarFilaGrado()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">
+              <i class="fas fa-plus mr-1"></i> Agregar Nuevo Grado/Año
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b">
+                  <th class="p-2.5">Nivel</th>
+                  <th class="p-2.5">Año / Grado</th>
+                  <th class="p-2.5 w-28">Vacantes</th>
+                  <th class="p-2.5 w-20 text-center">Reserv.</th>
+                  <th class="p-2.5 w-20 text-center">Matric.</th>
+                  <th class="p-2.5">Lista de Útiles (Cargar PDF)</th>
+                  <th class="p-2.5 w-12"></th>
+                </tr>
+              </thead>
+              <tbody id="tbodyConfigCupos" class="divide-y"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button onclick="guardarConfiguracion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg transition">
+              <i class="fas fa-save mr-2"></i> Guardar Todos los Cambios
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    let datosGlobales = null;
+    let configGlobal = null;
+
+    // Paleta de colores pastel distintos para cada tarjeta de grado
+    const PASTEL_STYLES = [
+      { card: "bg-rose-50 border-rose-200", badge: "bg-rose-200/80 text-rose-900", title: "text-rose-950" },
+      { card: "bg-sky-50 border-sky-200", badge: "bg-sky-200/80 text-sky-900", title: "text-sky-950" },
+      { card: "bg-amber-50 border-amber-200", badge: "bg-amber-200/80 text-amber-900", title: "text-amber-950" },
+      { card: "bg-violet-50 border-violet-200", badge: "bg-violet-200/80 text-violet-900", title: "text-violet-950" },
+      { card: "bg-emerald-50 border-emerald-200", badge: "bg-emerald-200/80 text-emerald-900", title: "text-emerald-950" },
+      { card: "bg-orange-50 border-orange-200", badge: "bg-orange-200/80 text-orange-900", title: "text-orange-950" },
+      { card: "bg-teal-50 border-teal-200", badge: "bg-teal-200/80 text-teal-900", title: "text-teal-950" },
+      { card: "bg-fuchsia-50 border-fuchsia-200", badge: "bg-fuchsia-200/80 text-fuchsia-900", title: "text-fuchsia-950" }
+    ];
+
+    // Mantener sesión activa sin tener que loguearse cada vez que se recarga
+    window.onload = () => {
+      const savedPass = sessionStorage.getItem("dir_session_key");
+      if (savedPass) {
+        document.getElementById('inputClaveDir').value = savedPass;
+        loginDirectora(true);
+      }
+    };
+
+    function cerrarSesionDir() {
+      sessionStorage.removeItem("dir_session_key");
+      location.reload();
+    }
+
+    function mostrarModal(titulo, mensaje, tipo = "info") {
+      const iconBox = document.getElementById('modalIconBox');
+      if (tipo === "error") {
+        iconBox.className = "w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+      } else if (tipo === "success") {
+        iconBox.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-check-circle"></i>';
+      } else {
+        iconBox.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-info-circle"></i>';
+      }
+      document.getElementById('modalTitle').innerText = titulo;
+      document.getElementById('modalMsg').innerText = mensaje;
+      document.getElementById('modalButtons').innerHTML = `
+        <button onclick="cerrarModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow transition">Entendido</button>
+      `;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function mostrarConfirmacion(titulo, mensaje, onConfirm) {
+      const iconBox = document.getElementById('modalIconBox');
+      iconBox.className = "w-16 h-16 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto mb-4 text-3xl";
+      iconBox.innerHTML = '<i class="fas fa-question-circle"></i>';
+      document.getElementById('modalTitle').innerText = titulo;
+      document.getElementById('modalMsg').innerText = mensaje;
+      document.getElementById('modalButtons').innerHTML = `
+        <button onclick="cerrarModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl transition">Cancelar</button>
+        <button id="btnModalConfirmar" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition">Sí, confirmar</button>
+      `;
+      document.getElementById('customModal').classList.remove('hidden');
+      document.getElementById('btnModalConfirmar').onclick = () => {
+        cerrarModal();
+        onConfirm();
+      };
+    }
+
+    function cerrarModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    function toggleLoader(show, texto = "Procesando solicitud...") {
+      document.getElementById('loaderText').innerText = texto;
+      document.getElementById('loader').classList.toggle('hidden', !show);
+    }
+
+    function cambiarTabDir(tabId) {
+      document.getElementById('tabGestion').classList.add('hidden');
+      document.getElementById('tabConfig').classList.add('hidden');
+      document.getElementById(tabId).classList.remove('hidden');
+
+      const btnG = document.getElementById('btnTabGestion');
+      const btnC = document.getElementById('btnTabConfig');
+      if (tabId === 'tabGestion') {
+        btnG.className = "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold transition";
+        btnC.className = "px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition";
+      } else {
+        btnC.className = "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold transition";
+        btnG.className = "px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition";
+      }
+    }
+
+    async function loginDirectora(silencioso = false) {
+      const clave = document.getElementById('inputClaveDir').value.trim();
+      if (!clave) return mostrarModal("Clave requerida", "Por favor ingresa la contraseña de dirección.", "info");
+      toggleLoader(true, "Cargando panel de dirección...");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "loginDirectora", clave })
+        });
+        const data = await res.json();
+        toggleLoader(false);
+
+        if (!data.success) {
+          sessionStorage.removeItem("dir_session_key");
+          if (!silencioso) mostrarModal("Acceso denegado", data.message, "error");
+          return;
+        }
+
+        sessionStorage.setItem("dir_session_key", clave);
+        datosGlobales = data.datos;
+        configGlobal = data.config || {};
+        document.getElementById('navColegio').innerText = data.datos.colegio || "Administración";
+
+        renderPanelDirectora(data.datos);
+        renderConfiguracion(data.datos.cupos, configGlobal);
+
+        document.getElementById('vistaLoginDirectora').classList.add('hidden');
+        document.getElementById('vistaPanelDirectora').classList.remove('hidden');
+        document.getElementById('menuDir').classList.remove('hidden');
+      } catch (e) {
+        toggleLoader(false);
+        mostrarModal("Error de conexión", "No se pudo conectar con Google Apps Script.", "error");
+      }
+    }
+
+    async function recargarDatosSinSalir() {
+      toggleLoader(true, "Actualizando vacantes y matrículas...");
+      try {
+        const res = await fetch(`${API_URL}?action=getInitialData`);
+        const datos = await res.json();
+        toggleLoader(false);
+        datosGlobales = datos;
+        renderPanelDirectora(datos);
+      } catch (e) {
+        toggleLoader(false);
+      }
+    }
+
+    function renderPanelDirectora(datos) {
+      const grid = document.getElementById('gridCupos');
+      const select = document.getElementById('selGradoAsignar');
+      grid.innerHTML = "";
+      select.innerHTML = "";
+
+      datos.cupos.forEach((c, index) => {
+        const style = PASTEL_STYLES[index % PASTEL_STYLES.length];
+        const sinCupo = c.disponibles <= 0;
+        const badgeClass = sinCupo ? "bg-red-200 text-red-900" : style.badge;
+
+        grid.innerHTML += `
+          <div class="border-2 rounded-2xl p-4 shadow-sm transition hover:shadow-md ${style.card}">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${c.nivel}</span>
+                <h3 class="font-extrabold text-xl ${style.title}">${c.grado}</h3>
+              </div>
+              <span class="${badgeClass} font-extrabold px-3 py-1 rounded-full text-xs whitespace-nowrap">
+                ${c.disponibles} libres
+              </span>
+            </div>
+            <div class="mt-4 pt-3 border-t border-black/5 text-xs text-slate-600 flex justify-between">
+              <span>Reserv.: <b>${c.reservados}</b></span>
+              <span>Matric.: <b>${c.matriculados}</b></span>
+              <span>Total: <b>${c.totales}</b></span>
+            </div>
+          </div>
+        `;
+        if (c.disponibles > 0) {
+          select.innerHTML += `<option value="${c.nivel}|${c.grado}">${c.nivel} - ${c.grado} (${c.disponibles} disp.)</option>`;
+        }
+      });
+
+      const tbody = document.getElementById('tablaMatriculas');
+      tbody.innerHTML = "";
+      datos.matriculas.slice().reverse().forEach(m => {
+        const badge = m.estado === "MATRICULADO"
+          ? '<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-bold">MATRICULADO</span>'
+          : (m.estado === "POR_VALIDAR_PAGO"
+            ? '<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-bold">POR VALIDAR</span>'
+            : '<span class="bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-xs font-bold">RESERVADO</span>');
+
+        const voucherHtml = m.voucher && m.voucher.startsWith("http")
+          ? `<a href="${m.voucher}" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-semibold"><i class="fas fa-receipt mr-1"></i>Ver Voucher</a>`
+          : '<span class="text-slate-400">Pendiente</span>';
+
+        const accionHtml = m.estado !== "MATRICULADO"
+          ? `<button onclick="confirmarPago('${m.codigo}')" class="bg-blue-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-800 shadow-sm transition">Confirmar Pago</button>`
+          : '<span class="text-emerald-600 font-bold text-xs"><i class="fas fa-check-circle mr-1"></i>Validado</span>';
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono font-bold text-blue-950">${m.codigo}</td>
+            <td class="p-3">${m.grado} <span class="text-xs text-slate-400">(${m.nivel})</span></td>
+            <td class="p-3"><b>${m.apoderado}</b><br><span class="text-xs text-slate-500">${m.alumno || 'Sin llenar ficha'}</span></td>
+            <td class="p-3">${badge}</td>
+            <td class="p-3">${voucherHtml}</td>
+            <td class="p-3">${accionHtml}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // --- CONFIGURACIÓN ---
+    function renderConfiguracion(cupos, config) {
+      document.getElementById('cfgColegio').value = config.NOMBRE_COLEGIO || "";
+      document.getElementById('cfgClave').value = config.CLAVE_DIRECTORA || "";
+      document.getElementById('cfgUrlPadres').value = config.URL_WEB_GITHUB || "";
+      document.getElementById('cfgPagos').value = config.DATOS_PAGO || "";
+
+      const tbody = document.getElementById('tbodyConfigCupos');
+      tbody.innerHTML = "";
+      cupos.forEach(c => agregarFilaGrado(c));
+    }
+
+    function agregarFilaGrado(c = { nivel: "Inicial", grado: "", totales: 20, reservados: 0, matriculados: 0, linkUtiles: "" }) {
+      const tbody = document.getElementById('tbodyConfigCupos');
+      const tr = document.createElement('tr');
+      const tienePdf = c.linkUtiles && c.linkUtiles.startsWith("http");
+
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" class="cfg-nivel w-full border rounded-lg p-2" value="${c.nivel}" placeholder="Ej: Inicial"></td>
+        <td class="p-2"><input type="text" class="cfg-grado w-full border rounded-lg p-2 font-semibold" value="${c.grado}" placeholder="Ej: 3 Años"></td>
+        <td class="p-2"><input type="number" min="0" class="cfg-totales w-full border rounded-lg p-2 font-bold text-center" value="${c.totales}"></td>
+        <td class="p-2 text-center text-slate-500"><input type="hidden" class="cfg-res" value="${c.reservados}">${c.reservados}</td>
+        <td class="p-2 text-center text-slate-500"><input type="hidden" class="cfg-mat" value="${c.matriculados}">${c.matriculados}</td>
+        <td class="p-2">
+          <input type="hidden" class="cfg-link-actual" value="${c.linkUtiles || ''}">
+          <div class="flex flex-col gap-1">
+            <input type="file" accept=".pdf,application/pdf" class="cfg-pdf-file text-xs bg-slate-50 border rounded-lg p-1.5">
+            ${tienePdf
+              ? `<a href="${c.linkUtiles}" target="_blank" class="text-xs text-emerald-700 font-semibold hover:underline"><i class="fas fa-file-pdf mr-1"></i>Ver PDF actual cargado</a>`
+              : `<span class="text-xs text-slate-400">Sin PDF cargado aún</span>`}
+          </div>
+        </td>
+        <td class="p-2 text-center">
+          <button onclick="eliminarFilaGrado(this, ${c.reservados + c.matriculados})" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50" title="Eliminar grado">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function eliminarFilaGrado(btn, ocupados) {
+      if (ocupados > 0) {
+        return mostrarModal("No se puede eliminar", "Este grado ya tiene alumnos reservados o matriculados.", "error");
+      }
+      btn.closest('tr').remove();
+    }
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+
+    async function guardarConfiguracion() {
+      const filas = document.querySelectorAll('#tbodyConfigCupos tr');
+      const cuposNuevos = [];
+
+      toggleLoader(true, "Subiendo PDFs y guardando configuración...");
+      try {
+        for (const tr of filas) {
+          const nivel = tr.querySelector('.cfg-nivel').value.trim();
+          const grado = tr.querySelector('.cfg-grado').value.trim();
+          const totales = Number(tr.querySelector('.cfg-totales').value) || 0;
+          const reservados = Number(tr.querySelector('.cfg-res').value) || 0;
+          const matriculados = Number(tr.querySelector('.cfg-mat').value) || 0;
+          const linkUtiles = tr.querySelector('.cfg-link-actual').value.trim();
+          const pdfInput = tr.querySelector('.cfg-pdf-file');
+
+          if (!nivel || !grado) {
+            toggleLoader(false);
+            return mostrarModal("Campos incompletos", "Todos los grados deben tener Nivel y Año/Grado.", "info");
+          }
+          if (totales < (reservados + matriculados)) {
+            toggleLoader(false);
+            return mostrarModal("Vacantes inválidas", `En ${grado}: las vacantes totales (${totales}) no pueden ser menores a los ya reservados + matriculados (${reservados + matriculados}).`, "error");
+          }
+
+          let pdfBase64 = "";
+          let pdfNombre = "";
+          if (pdfInput && pdfInput.files.length > 0) {
+            pdfNombre = pdfInput.files[0].name;
+            pdfBase64 = await toBase64(pdfInput.files[0]);
+          }
+
+          cuposNuevos.push({ nivel, grado, totales, reservados, matriculados, linkUtiles, pdfBase64, pdfNombre });
+        }
+
+        const nuevaClave = document.getElementById('cfgClave').value.trim();
+        if (!nuevaClave) {
+          toggleLoader(false);
+          return mostrarModal("Clave requerida", "La clave de dirección no puede quedar vacía.", "info");
+        }
+
+        const payload = {
+          action: "guardarConfiguracion",
+          config: {
+            NOMBRE_COLEGIO: document.getElementById('cfgColegio').value.trim(),
+            CLAVE_DIRECTORA: nuevaClave,
+            URL_WEB_GITHUB: document.getElementById('cfgUrlPadres').value.trim(),
+            DATOS_PAGO: document.getElementById('cfgPagos').value.trim()
+          },
+          cupos: cuposNuevos
+        };
+
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        toggleLoader(false);
+
+        if (data.success) {
+          sessionStorage.setItem("dir_session_key", nuevaClave);
+          document.getElementById('inputClaveDir').value = nuevaClave;
+          datosGlobales = data.datos;
+          configGlobal = data.config;
+          document.getElementById('navColegio').innerText = data.datos.colegio;
+          renderPanelDirectora(data.datos);
+          renderConfiguracion(data.datos.cupos, data.config);
+          mostrarModal("¡Cambios guardados!", "La configuración, las vacantes y los PDFs de útiles se actualizaron al instante.", "success");
+        }
+      } catch (e) {
+        toggleLoader(false);
+        mostrarModal("Error al guardar", "Ocurrió un error al subir los PDFs o guardar los datos.", "error");
+      }
+    }
+
+    async function asignarCupo() {
+      const selVal = document.getElementById('selGradoAsignar').value;
+      if (!selVal) return mostrarModal("Sin vacantes", "No hay grados con vacantes disponibles.", "error");
+      const sel = selVal.split("|");
+      const apoderado = document.getElementById('dirApoderado').value.trim();
+      const celular = document.getElementById('dirCelular').value.trim();
+      if (!apoderado || !celular) return mostrarModal("Datos faltantes", "Completa el nombre y el celular WhatsApp del apoderado.", "info");
+
+      toggleLoader(true, "Reservando vacante y generando código...");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "asignarCupo", nivel: sel[0], grado: sel[1], apoderado, celular })
+        });
+        const data = await res.json();
+        toggleLoader(false);
+
+        if (data.success) {
+          document.getElementById('resCodigo').innerText = data.codigo;
+          document.getElementById('btnEnviarWA').href = data.urlWhatsApp;
+          document.getElementById('boxWhatsApp').classList.remove('hidden');
+          document.getElementById('dirApoderado').value = "";
+          document.getElementById('dirCelular').value = "";
+          if (data.datos) renderPanelDirectora(data.datos);
+        } else {
+          mostrarModal("No se pudo asignar", data.message, "error");
+        }
+      } catch (e) {
+        toggleLoader(false);
+        mostrarModal("Error", "No se pudo asignar el cupo.", "error");
+      }
+    }
+
+    function confirmarPago(codigo) {
+      mostrarConfirmacion(
+        "Confirmar Pago y Matrícula",
+        `¿Confirmas que el pago del código ${codigo} es correcto para formalizar la matrícula?`,
+        async () => {
+          toggleLoader(true, "Confirmando matrícula...");
+          try {
+            const res = await fetch(API_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "confirmarPago", codigo })
+            });
+            const data = await res.json();
+            toggleLoader(false);
+            if (data.success && data.datos) {
+              renderPanelDirectora(data.datos);
+              mostrarModal("Matrícula Confirmada", `El alumno con código ${codigo} ahora figura como MATRICULADO.`, "success");
+            }
+          } catch (e) {
+            toggleLoader(false);
+            mostrarModal("Error", "No se pudo confirmar el pago.", "error");
+          }
+        }
+      );
+    }
+  </script>
+</body>
+</html>
