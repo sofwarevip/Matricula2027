@@ -1,870 +1,550 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clausura 2026 - Pre Kinder D'colores College</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fredoka (infantil/amigable) y Nunito (legible) -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti para celebración -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <style>
-        html, body {
-            font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #FFF5F7 0%, #EFF6FF 50%, #FEFCE8 100%);
-            overflow-x: hidden;
-            scroll-behavior: smooth;
-        }
-        h1, h2, h3, .font-fredoka {
-            font-family: 'Fredoka', sans-serif;
-        }
-        
-        /* Animaciones suaves */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(3deg); }
-        }
-        @keyframes pulse-soft {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-        .animate-float {
-            animation: float 4s ease-in-out infinite;
-        }
-        .animate-float-delay {
-            animation: float 5s ease-in-out 1.5s infinite;
-        }
-        .animate-pulse-soft {
-            animation: pulse-soft 2.5s ease-in-out infinite;
-        }
-
-        /* Transición del sobre de bienvenida */
-        #envelope-screen {
-            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-        }
-        .envelope-opened {
-            opacity: 0;
-            transform: scale(1.06);
-            pointer-events: none;
-        }
-
-        /* Patrón de fondo sutil */
-        .bg-dots {
-            background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-            background-size: 24px 24px;
-        }
-
-        /* Animación de nieve navideña */
-        @keyframes snowfall {
-            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0.9; }
-            50% { transform: translateY(50vh) translateX(15px) rotate(180deg); opacity: 0.8; }
-            100% { transform: translateY(110vh) translateX(-10px) rotate(360deg); opacity: 0.2; }
-        }
-        .snowflake {
-            position: fixed;
-            top: -10vh;
-            color: white;
-            user-select: none;
-            pointer-events: none;
-            z-index: 60;
-            text-shadow: 0 0 5px rgba(255,255,255,0.8);
-            animation: snowfall linear infinite;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Matrícula Familiar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
-<body class="bg-dots text-slate-700 min-h-screen flex flex-col items-center relative">
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800">
 
-    <!-- CONTENEDOR DE COPOS DE NIEVE NAVIDEÑOS -->
-    <div id="snow-container" aria-hidden="true"></div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz3TFVgcw3CpKtPzYKFtmVk0XCX0rfitWfcnMTF1kZlocM77qxvTrA_scPrxR5LaqVcwA/exec";
+  </script>
 
-    <!-- PANTALLA INICIAL INTERACTIVA (SOBRE NAVIDEÑO) -->
-    <div id="envelope-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-red-600 via-rose-500 to-emerald-700 p-4 text-center">
-        <!-- Elementos decorativos navideños flotantes -->
-        <div class="absolute top-8 left-8 text-4xl sm:text-6xl animate-float opacity-90">🎄</div>
-        <div class="absolute bottom-10 right-8 text-4xl sm:text-6xl animate-float-delay opacity-90">🎅</div>
-        <div class="absolute top-14 right-12 text-3xl sm:text-5xl animate-float opacity-90">❄️</div>
-        <div class="absolute bottom-14 left-12 text-3xl sm:text-5xl animate-float-delay opacity-90">🎁</div>
-
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-7 sm:p-10 max-w-md w-full shadow-2xl border-4 border-amber-300 transform transition-all relative">
-            <!-- Guirnalda navideña superior -->
-            <div class="flex justify-center gap-2 text-lg sm:text-xl mb-3">
-                <span>🔔</span><span>✨</span><span>🎄</span><span>✨</span><span>🔔</span>
-            </div>
-
-            <p class="text-xs sm:text-sm font-bold tracking-widest text-red-600 uppercase mb-2">
-                Pre Kinder
-            </p>
-
-            <!-- LOGO OFICIAL DEL COLEGIO CON GORRO DE PAPÁ NOEL -->
-            <div class="relative max-w-[270px] sm:max-w-[300px] mx-auto my-3 pt-5 px-2">
-                <!-- Gorro de Papá Noel SVG posicionado sobre la letra D -->
-                <svg class="w-16 h-16 sm:w-20 sm:h-20 absolute -top-3 -left-2 sm:-left-3 -rotate-12 z-10 drop-shadow-md pointer-events-none" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M22 72 C24 34, 52 14, 84 26 C72 34, 68 50, 74 72 Z" fill="#DC2626"/>
-                    <path d="M22 72 C24 34, 52 14, 84 26 C64 28, 48 44, 48 72 Z" fill="#EF4444"/>
-                    <circle cx="85" cy="27" r="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
-                    <rect x="14" y="66" width="66" height="16" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
-                </svg>
-
-                <!-- Imagen del logo (ruta relativa ./logo1.png lista para GitHub) -->
-                <img 
-                    src="./logo1.png" 
-                    alt="Logo D'colores College" 
-                    class="w-full h-auto object-contain mx-auto drop-shadow-sm"
-                    onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
-                >
-                <!-- Respaldo visual por si el archivo logo1.png aún no está en la carpeta -->
-                <div id="logo-fallback" class="hidden py-2">
-                    <span class="font-fredoka font-extrabold text-4xl tracking-tight">
-                        <span class="text-sky-600">D'</span><span class="text-lime-500">c</span><span class="text-yellow-400">o</span><span class="text-orange-500">l</span><span class="text-red-500">o</span><span class="text-pink-600">r</span><span class="text-amber-500">e</span><span class="text-sky-500">s</span>
-                    </span>
-                    <span class="block font-serif italic font-bold text-slate-700 text-lg -mt-1">College</span>
-                </div>
-            </div>
-
-            <p class="text-slate-600 mb-6 mt-3 text-sm sm:text-base font-medium">
-                ¡En esta mágica época navideña, tenemos una invitación muy especial para ti! ✨
-            </p>
-            
-            <button type="button" onclick="openInvitation()" class="w-full py-4 px-6 bg-gradient-to-r from-red-600 via-rose-500 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-fredoka font-bold text-lg sm:text-xl rounded-2xl shadow-lg shadow-red-500/30 animate-pulse-soft cursor-pointer flex items-center justify-center gap-2 transition-all active:scale-95 border-2 border-amber-200">
-                <span>🎄 Abrir Invitación</span>
-            </button>
-        </div>
+  <!-- MODAL MODERNO DE NOTIFICACIÓN -->
+  <div id="customModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-opacity">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center transform transition-all scale-100">
+      <div id="modalIconBox" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl"></div>
+      <h3 id="modalTitle" class="text-xl font-bold text-slate-800 mb-2"></h3>
+      <p id="modalMsg" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <button onclick="cerrarModal()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition">
+        Entendido
+      </button>
     </div>
+  </div>
 
-    <!-- BOTÓN FLOTANTE DE MÚSICA -->
-    <button type="button" id="music-toggle" onclick="toggleMusic()" class="fixed bottom-5 right-5 z-40 bg-white/90 backdrop-blur border-2 border-red-300 text-red-600 p-3.5 rounded-full shadow-lg hover:scale-110 transition-transform hidden items-center justify-center cursor-pointer" title="Activar/Pausar Música">
-        <span id="music-icon" class="text-xl">🎵</span>
-    </button>
+  <!-- LOADER MODERNO -->
+  <div id="loader" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center">
+      <div class="animate-spin rounded-full h-11 w-11 border-4 border-blue-100 border-t-blue-900 mb-3"></div>
+      <p id="loaderText" class="text-sm font-semibold text-slate-700">Procesando solicitud...</p>
+    </div>
+  </div>
 
-    <!-- AUDIO DE FONDO NAVIDEÑO (preload="none" evita bloquear la carga inicial) -->
-    <audio id="bg-music" loop preload="none">
-        <source src="https://www.dropbox.com/scl/fi/0ntnp4pkkj31qiz3vzzr0/Mi-Burrito-Sabanero-Juana-Villancico-Animado-Mundo-Canticuentos-Mundo-Canticuentos-128k.mp3?rlkey=yf51byfkob474bezxuq1pyhyl&st=gjthoux0&raw=1" type="audio/mpeg">
-    </audio>
+  <!-- NAVBAR -->
+  <nav class="bg-blue-900 text-white shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-graduation-cap text-2xl text-amber-400"></i>
+        <span id="navColegio" class="font-bold text-lg tracking-wide">Portal de Matrícula Familiar</span>
+      </div>
+      <span class="text-xs bg-blue-800 px-3 py-1 rounded-full text-blue-200">Acceso Apoderados</span>
+    </div>
+  </nav>
 
-    <!-- CONTENIDO PRINCIPAL DE LA INVITACIÓN -->
-    <main id="main-content" class="w-full max-w-xl mx-auto px-4 py-8 sm:py-12 hidden opacity-0 transition-opacity duration-700">
-        
-        <!-- TARJETA PRINCIPAL -->
-        <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-amber-200 relative">
-            
-            <!-- CABECERA FESTIVA / NAVIDEÑA -->
-            <div class="bg-gradient-to-r from-red-600 via-rose-500 to-emerald-600 pt-9 pb-14 px-6 text-center text-white relative">
-                <!-- Detalles navideños superiores -->
-                <div class="flex justify-center items-center gap-2.5 mb-3 text-xl sm:text-2xl">
-                    <span>🎄</span><span>✨</span><span>🎅</span><span>⭐</span><span>🎁</span><span>✨</span><span>🎄</span>
-                </div>
+  <main class="max-w-4xl mx-auto p-4 mt-6 mb-12">
+    <section class="bg-white rounded-2xl shadow-md p-6 md:p-8">
 
-                <span class="inline-block bg-white/20 backdrop-blur-sm text-amber-200 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full uppercase tracking-wider mb-3 border border-white/30">
-                    Pre Kinder D'colores College
-                </span>
-                
-                <h1 class="text-3xl sm:text-5xl font-bold leading-tight drop-shadow-md mb-2">
-                    ¡Gran Clausura!
-                </h1>
-                <div class="inline-block bg-amber-300 text-red-900 font-fredoka font-bold text-xl sm:text-2xl px-6 py-1 rounded-full shadow-md transform -rotate-2 border-2 border-white">
-                    Año Escolar 2026 🎓🎄
-                </div>
-
-                <!-- Onda inferior decorativa -->
-                <svg class="absolute bottom-0 left-0 w-full h-8 text-white fill-current" viewBox="0 0 1440 48" preserveAspectRatio="none">
-                    <path d="M0,48 L1440,48 L1440,0 C1120,45 320,45 0,0 Z"></path>
-                </svg>
-            </div>
-
-            <!-- CUERPO DE LA INVITACIÓN -->
-            <div class="p-6 sm:p-8 text-center space-y-6">
-                
-                <!-- Mensaje emotivo con toque navideño -->
-                <div class="space-y-2">
-                    <p class="text-lg sm:text-xl font-bold text-red-700">
-                        ¡Celebremos nuestros logros con espíritu navideño! 🎄🌟
-                    </p>
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Con mucha alegría e ilusión, invitamos a papitos y mamitas a compartir una mañana mágica llena de talento, villancicos, sorpresas y sonrisas junto a nuestros pequeños.
-                    </p>
-                </div>
-
-                <!-- DETALLES DE FECHA, HORA Y LUGAR -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <!-- Fecha y Hora (Calendario personalizado DIC 18) -->
-                    <div class="bg-pink-50 border-2 border-pink-200 rounded-3xl p-4 flex flex-col items-center justify-center shadow-sm">
-                        <div class="w-12 h-12 bg-white border-2 border-pink-500 rounded-2xl flex flex-col items-center justify-center mb-2 shadow overflow-hidden">
-                            <span class="w-full bg-pink-500 text-white text-[9px] font-extrabold uppercase tracking-wider leading-tight py-0.5">DIC</span>
-                            <span class="font-fredoka font-bold text-lg text-pink-600 leading-none my-auto">18</span>
-                        </div>
-                        <span class="text-xs font-bold uppercase text-pink-500 tracking-wider">¿Cuándo?</span>
-                        <p class="font-fredoka font-bold text-lg text-slate-800 mt-0.5">Viernes 18 de Diciembre</p>
-                        <p class="text-sm font-extrabold text-pink-600 bg-white px-3 py-0.5 rounded-full mt-1 border border-pink-200">
-                            ⏰ 10:00 AM (Hora Exacta)
-                        </p>
-                    </div>
-
-                    <!-- Lugar -->
-                    <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 flex flex-col items-center justify-center shadow-sm">
-                        <div class="w-12 h-12 bg-sky-500 text-white rounded-2xl flex items-center justify-center text-2xl mb-2 shadow">
-                            📍
-                        </div>
-                        <span class="text-xs font-bold uppercase text-sky-600 tracking-wider">¿Dónde?</span>
-                        <p class="font-fredoka font-bold text-lg text-slate-800 mt-0.5">Bing Bong</p>
-                        <p class="text-sm font-semibold text-slate-600">Zona Cercado, Arequipa</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=Bing+Bong+Cercado+Arequipa" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-1.5 rounded-full transition shadow">
-                            <span>🗺️ Ver en Google Maps</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- CUENTA REGRESIVA EN VIVO -->
-                <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-3xl p-5">
-                    <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-3">
-                        ⏳ Faltan para el gran día:
-                    </p>
-                    <div id="countdown" class="grid grid-cols-4 gap-2 text-center">
-                        <div class="bg-white rounded-2xl p-2 shadow-sm border border-yellow-200">
-                            <span id="days" class="block font-fredoka font-bold text-2xl sm:text-3xl text-orange-500">00</span>
-                            <span class="text-[11px] font-bold text-slate-500 uppercase">Días</span>
-                        </div>
-                        <div class="bg-white rounded-2xl p-2 shadow-sm border border-yellow-200">
-                            <span id="hours" class="block font-fredoka font-bold text-2xl sm:text-3xl text-pink-500">00</span>
-                            <span class="text-[11px] font-bold text-slate-500 uppercase">Horas</span>
-                        </div>
-                        <div class="bg-white rounded-2xl p-2 shadow-sm border border-yellow-200">
-                            <span id="minutes" class="block font-fredoka font-bold text-2xl sm:text-3xl text-purple-500">00</span>
-                            <span class="text-[11px] font-bold text-slate-500 uppercase">Min</span>
-                        </div>
-                        <div class="bg-white rounded-2xl p-2 shadow-sm border border-yellow-200">
-                            <span id="seconds" class="block font-fredoka font-bold text-2xl sm:text-3xl text-sky-500">00</span>
-                            <span class="text-[11px] font-bold text-slate-500 uppercase">Seg</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PROGRAMA DEL EVENTO (Acordeón Interactivo) -->
-                <div class="text-left bg-purple-50/70 border-2 border-purple-200 rounded-3xl p-4 sm:p-5">
-                    <button type="button" onclick="toggleProgram()" class="w-full flex items-center justify-between font-fredoka font-bold text-purple-900 text-lg cursor-pointer">
-                        <span class="flex items-center gap-2">🎭 Programa Especial</span>
-                        <span id="program-arrow" class="text-purple-500 transition-transform duration-300">▼</span>
-                    </button>
-                    <div id="program-list" class="mt-3 space-y-2.5 text-sm text-slate-700 border-t border-purple-200 pt-3">
-                        <div class="flex items-center gap-3">
-                            <span class="bg-purple-200 text-purple-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">10:00 AM</span>
-                            <span>Recepción de familias</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-pink-200 text-pink-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">10:45 AM</span>
-                            <span>Palabras de la directora</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-amber-200 text-amber-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">11:00 AM</span>
-                            <span>1er baile 💃🕺</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">11:15 AM</span>
-                            <span>Sorteo 1ra canasta 🧺🎁</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-sky-200 text-sky-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">11:30 AM</span>
-                            <span>2do baile 💃🕺</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">11:45 AM</span>
-                            <span>Sorteo 2da canasta 🧺🎁</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-rose-200 text-rose-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">11:55 AM</span>
-                            <span>3er baile 💃🕺</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-indigo-200 text-indigo-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">12:00 PM</span>
-                            <span>Show infantil 🎪✨</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="bg-red-200 text-red-800 font-bold px-2.5 py-0.5 rounded-lg text-xs shrink-0">01:00 PM</span>
-                            <span>Cierre navideño - Compartir 🎄🥂</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECCIÓN DE CONFIRMACIÓN DE ASISTENCIA (RSVP) -->
-                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-5 sm:p-6 text-left">
-                    <h3 class="font-fredoka font-bold text-xl text-emerald-900 text-center mb-1">
-                        ✅ Confirma tu Asistencia
-                    </h3>
-                    <p class="text-xs text-emerald-700 text-center mb-4">
-                        Ayúdanos a preparar todo con mucho cariño para tu familia
-                    </p>
-
-                    <form id="rsvp-form" onsubmit="handleRSVP(event)" class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del Alumno(a):</label>
-                            <input type="text" id="student-name" required placeholder="Ej. Mateo Gómez" class="w-full px-4 py-2.5 rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white text-sm">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Aulita / Salón:</label>
-                                <select id="classroom" class="w-full px-4 py-2.5 rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white text-sm">
-                                    <option value="Cuna (1 añito)">Cuna (1 añito)</option>
-                                    <option value="2 añitos">2 añitos</option>
-                                    <option value="3 añitos">3 añitos</option>
-                                    <option value="4 añitos">4 añitos</option>
-                                    <option value="5 añitos">5 añitos</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad de Asistentes:</label>
-                                <select id="guests" class="w-full px-4 py-2.5 rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white text-sm">
-                                    <option value="1 adulto + alumno">1 adulto + alumno</option>
-                                    <option value="2 adultos + alumno" selected>2 adultos + alumno</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full mt-2 py-3.5 px-6 bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka font-bold text-base rounded-2xl shadow-md shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2">
-                            <span>📲 Confirmar por WhatsApp</span>
-                        </button>
-                    </form>
-
-                    <!-- Mensaje de confirmación exitosa (oculto inicialmente) -->
-                    <div id="rsvp-success" class="hidden text-center py-4 space-y-2">
-                        <div class="text-4xl">🥳</div>
-                        <h4 class="font-fredoka font-bold text-lg text-emerald-800">¡Asistencia Registrada!</h4>
-                        <p id="rsvp-summary" class="text-sm text-emerald-700"></p>
-                        <a id="whatsapp-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 mt-2 py-2.5 px-5 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm rounded-xl shadow transition">
-                            <span>💬 Abrir WhatsApp (987 336 628)</span>
-                        </a>
-                        <div>
-                            <button type="button" onclick="resetRSVP()" class="text-xs font-bold text-emerald-600 underline mt-2 cursor-pointer">
-                                Editar respuesta
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BOTÓN PARA COMPARTIR INVITACIÓN -->
-                <div class="pt-2">
-                    <button type="button" onclick="shareInvitation()" class="w-full py-3 px-5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm rounded-2xl transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span>📲 Copiar mensaje de invitación para WhatsApp</span>
-                    </button>
-                    <p id="copy-feedback" class="text-xs font-bold text-indigo-600 mt-2 hidden">
-                        ¡Texto copiado! Listo para pegar en WhatsApp ✨
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- PIE DE PÁGINA -->
-            <div class="bg-red-50/60 border-t border-red-100 py-5 px-6 text-center">
-                <p class="font-fredoka font-bold text-red-800 text-base">
-                    🎄 Pre Kinder D'colores College 🎄
-                </p>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    "Educando con amor, alegría y creatividad" • Clausura 2026
-                </p>
-            </div>
+      <!-- PASO 1: CÓDIGO DE ACCESO -->
+      <div id="pasoCodigo" class="max-w-md mx-auto text-center py-6">
+        <div class="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+          <i class="fas fa-key"></i>
         </div>
-    </main>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Ingreso de Matrícula</h2>
+        <p class="text-slate-500 text-sm mb-6">Ingresa el código enviado por dirección a tu WhatsApp para completar la ficha del estudiante.</p>
+        <input type="text" id="inputCodigo" onkeydown="if(event.key==='Enter') validarCodigo()" placeholder="Ej: MAT-1234" class="w-full text-center tracking-widest text-xl font-bold border-2 border-slate-300 rounded-xl p-3 mb-4 focus:border-blue-600 outline-none">
+        <button onclick="validarCodigo()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl shadow transition">Validar Código</button>
+      </div>
 
-    <!-- PANEL PRIVADO DE DIRECCIÓN (?admin=true) -->
-    <section id="admin-panel" class="hidden w-full max-w-3xl mx-auto px-4 py-8 z-50 relative">
-        <!-- Pantalla de acceso con clave -->
-        <div id="admin-login-box" class="bg-white rounded-3xl shadow-2xl p-8 max-w-md mx-auto border-4 border-red-200 text-center">
-            <div class="text-4xl mb-2">🔐</div>
-            <h2 class="font-fredoka font-bold text-2xl text-slate-800">Acceso Dirección</h2>
-            <p class="text-xs text-slate-500 mb-5">Pre Kinder D'colores College • Clausura 2026</p>
-            <form onsubmit="verifyAdminPass(event)" class="space-y-4">
-                <input type="password" id="admin-password" required placeholder="Ingresa la clave de dirección" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-400 focus:outline-none text-center font-bold">
-                <p id="admin-error" class="text-xs font-bold text-red-500 hidden">Clave incorrecta. Inténtalo nuevamente.</p>
-                <button type="submit" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-fredoka font-bold rounded-xl shadow cursor-pointer">
-                    Ingresar al Resumen
-                </button>
-            </form>
-            <a href="?" class="inline-block mt-4 text-xs text-slate-400 hover:text-slate-600 underline">← Volver a la invitación</a>
+      <!-- PASO 2: FORMULARIO COMPLETO DE MATRÍCULA -->
+      <div id="pasoFormulario" class="hidden">
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <p class="text-xs text-blue-600 font-bold uppercase tracking-wider">Vacante Reservada</p>
+            <h3 id="lblGradoAsignado" class="text-xl font-bold text-blue-950"></h3>
+          </div>
+          <span id="lblCodigoActivo" class="bg-blue-900 text-white px-3.5 py-1.5 rounded-full text-xs font-mono font-bold"></span>
         </div>
 
-        <!-- Dashboard en vivo de confirmados -->
-        <div id="admin-dashboard" class="hidden bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-200">
-            <div class="bg-gradient-to-r from-red-600 to-emerald-600 p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <form id="formMatricula" onsubmit="enviarMatricula(event)" class="space-y-8">
+
+          <!-- 1. DATOS DEL ALUMNO -->
+          <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+            <h4 class="font-bold text-blue-950 text-base border-b border-slate-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-child"></i></span>
+              1. Datos del Alumno
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="alumnoApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="alumnoApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="alumnoNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="alumnoDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sexo *</label>
+                <select id="alumnoSexo" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                  <option value="">Seleccione...</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de Nacimiento *</label>
+                <input type="date" id="alumnoFechaNac" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito Domicilio *</label>
+                <input type="text" id="alumnoDistrito" required placeholder="Ej: Cercado / Yanahuara" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección Exacta *</label>
+                <input type="text" id="alumnoDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto del Alumno (Tamaño Pasaporte) *</label>
+                <input type="file" id="alumnoFoto" required accept="image/*" class="w-full text-sm bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. DATOS DEL PADRE -->
+          <div class="bg-sky-50/40 p-5 rounded-2xl border border-sky-200/70">
+            <h4 class="font-bold text-sky-950 text-base border-b border-sky-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-male"></i></span>
+              2. Datos del Padre
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="padreDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="padreApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="padreApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="padreNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección *</label>
+                <input type="text" id="padreDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp *</label>
+                <input type="tel" id="padreWhatsapp" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                <input type="email" id="padreEmail" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Padre *</label>
+                <input type="file" id="padreFotoDni" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. DATOS DE LA MADRE -->
+          <div class="bg-pink-50/40 p-5 rounded-2xl border border-pink-200/70">
+            <h4 class="font-bold text-pink-950 text-base border-b border-pink-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-female"></i></span>
+              3. Datos de la Madre
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="madreDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="madreApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="madreApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="madreNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección *</label>
+                <input type="text" id="madreDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp *</label>
+                <input type="tel" id="madreWhatsapp" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                <input type="email" id="madreEmail" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Madre *</label>
+                <input type="file" id="madreFotoDni" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. APODERADO (OPCIONAL) -->
+          <div class="bg-purple-50/40 p-5 rounded-2xl border border-purple-200/70">
+            <h4 class="font-bold text-purple-950 text-base border-b border-purple-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-user-tie"></i></span>
+              4. Apoderado (Opcional — llenar solo si es distinto a los padres)
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI</label>
+                <input type="text" id="apodDni" maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno</label>
+                <input type="text" id="apodApPat" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno</label>
+                <input type="text" id="apodApMat" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label>
+                <input type="text" id="apodNombres" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección</label>
+                <input type="text" id="apodDireccion" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp</label>
+                <input type="tel" id="apodWhatsapp" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                <input type="email" id="apodEmail" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Apoderado</label>
+                <input type="file" id="apodFotoDni" accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. ADJUNTAR DOCUMENTOS DEL ALUMNO -->
+          <div class="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-200/70">
+            <h4 class="font-bold text-emerald-950 text-base border-b border-emerald-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-folder-open"></i></span>
+              5. Documentos del Alumno
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI Frente del Alumno *</label>
+                <input type="file" id="docDniFrente" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI Posterior del Alumno *</label>
+                <input type="file" id="docDniPost" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Carnet de Vacunación *</label>
+                <input type="file" id="docVacunas" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. EMERGENCIA Y AUTORIZACIÓN DE RECOJO -->
+          <div class="bg-orange-50/40 p-5 rounded-2xl border border-orange-200/70 space-y-5">
+            <div>
+              <h4 class="font-bold text-orange-950 text-base border-b border-orange-200 pb-2.5 mb-4 flex items-center">
+                <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-phone-alt"></i></span>
+                6. Contacto de Emergencia y Autorización para Recoger al Niño
+              </h4>
+              <p class="text-xs text-slate-500 mb-3">En caso los padres no contesten, ¿con quién nos podemos comunicar?</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs uppercase tracking-wider font-bold text-amber-200">Panel de Control en Vivo</span>
-                        <span id="cloud-status-badge" class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">⏳ Conectando...</span>
-                    </div>
-                    <h2 class="font-fredoka font-bold text-2xl sm:text-3xl">Confirmados Clausura 2026 🎄</h2>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">N° Teléfono de Emergencia *</label>
+                  <input type="tel" id="emergenciaTel" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="exportCSV()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-xl shadow cursor-pointer flex items-center gap-1.5">
-                        <span>📥 Descargar Excel (CSV)</span>
-                    </button>
-                    <button type="button" onclick="openClearModal()" class="bg-red-800/80 hover:bg-red-900 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow cursor-pointer flex items-center gap-1">
-                        <span>🗑️ Borrar Pruebas</span>
-                    </button>
-                    <a href="?" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-3 py-2.5 rounded-xl flex items-center">
-                        Ver Invitación
-                    </a>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de la Persona *</label>
+                  <input type="text" id="emergenciaNombre" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
                 </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Parentesco *</label>
+                  <input type="text" id="emergenciaParentesco" required placeholder="Ej: Abuela / Tía" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                </div>
+              </div>
             </div>
 
-            <!-- Modal de confirmación para borrar pruebas -->
-            <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-2 border-red-200">
-                    <div class="text-4xl mb-2">⚠️</div>
-                    <h3 class="font-fredoka font-bold text-xl text-slate-800">¿Borrar registros de prueba?</h3>
-                    <p class="text-xs text-slate-600 mt-1 mb-5">Esta acción eliminará todas las confirmaciones de la lista para dejarla limpia.</p>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeClearModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl cursor-pointer">Cancelar</button>
-                        <button type="button" onclick="confirmClearAll()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl cursor-pointer">Sí, borrar todo</button>
-                    </div>
-                </div>
+            <div class="pt-2 border-t border-orange-200/60">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Autorización para recoger al niño *</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Padre" onchange="toggleOtrosRecojo()" required> Padre
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Madre" onchange="toggleOtrosRecojo()"> Madre
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Ambos" onchange="toggleOtrosRecojo()" checked> Ambos
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Otros" onchange="toggleOtrosRecojo()"> Otros
+                </label>
+              </div>
+              <div id="boxOtrosRecojo" class="hidden">
+                <input type="text" id="autorizacionOtros" placeholder="Indique nombre completo, DNI y parentesco de la persona autorizada" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
             </div>
+          </div>
 
-            <!-- Tarjetas de resumen numérico -->
-            <div class="grid grid-cols-3 gap-3 p-6 bg-slate-50 border-b border-slate-200 text-center">
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
-                    <span id="stat-families" class="block font-fredoka font-bold text-2xl sm:text-3xl text-emerald-600">0</span>
-                    <span class="text-xs font-bold text-slate-500">Alumnos</span>
-                </div>
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
-                    <span id="stat-adults" class="block font-fredoka font-bold text-2xl sm:text-3xl text-sky-600">0</span>
-                    <span class="text-xs font-bold text-slate-500">Adultos</span>
-                </div>
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
-                    <span id="stat-total" class="block font-fredoka font-bold text-2xl sm:text-3xl text-red-600">0</span>
-                    <span class="text-xs font-bold text-slate-500">Total Personas</span>
-                </div>
-            </div>
+          <!-- 7. DATOS DE PAGO Y VOUCHER -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+            <h4 class="font-bold text-amber-900 mb-2"><i class="fas fa-wallet mr-2"></i>7. Información para el Pago de Matrícula</h4>
+            <p id="lblDatosPagoPre" class="text-sm text-amber-800 mb-3 bg-white/70 p-3 rounded-lg border border-amber-200/60"></p>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Adjuntar Foto/Captura del Comprobante de Pago (Opcional ahora)</label>
+            <input type="file" id="fVoucher" accept="image/*,.pdf" class="w-full text-sm bg-white border rounded-lg p-2">
+          </div>
 
-            <!-- Filtro por aulita -->
-            <div class="p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label class="text-sm font-bold text-slate-700">Filtrar por Aulita:</label>
-                    <select id="filter-classroom" onchange="renderAdminTable()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
-                        <option value="TODAS">Todas las aulitas</option>
-                        <option value="Cuna (1 añito)">Cuna (1 añito)</option>
-                        <option value="2 añitos">2 añitos</option>
-                        <option value="3 añitos">3 añitos</option>
-                        <option value="4 añitos">4 añitos</option>
-                        <option value="5 añitos">5 añitos</option>
-                    </select>
-                </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg transition text-lg">
+            <i class="fas fa-paper-plane mr-2"></i> Completar y Enviar Matrícula
+          </button>
+        </form>
+      </div>
 
-                <!-- Lista de confirmaciones -->
-                <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
-                                <th class="py-3 px-4">#</th>
-                                <th class="py-3 px-4">Alumno(a)</th>
-                                <th class="py-3 px-4">Aulita</th>
-                                <th class="py-3 px-4">Asistentes</th>
-                                <th class="py-3 px-4">Fecha Registro</th>
-                                <th class="py-3 px-4 text-center">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-table-body" class="divide-y divide-slate-100">
-                            <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400">Cargando confirmaciones...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+      <!-- PASO 3: CONFIRMACIÓN FINAL Y LISTA DE ÚTILES -->
+      <div id="pasoFinal" class="hidden text-center py-6">
+        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl">
+          <i class="fas fa-check-circle"></i>
         </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">¡Ficha de Matrícula Registrada!</h2>
+        <p class="text-slate-600 mb-6">Tus datos y documentos han sido enviados a dirección. Guarda esta información importante:</p>
+
+        <div class="bg-slate-50 border rounded-xl p-5 max-w-lg mx-auto mb-6 text-left">
+          <p class="text-xs font-bold uppercase text-slate-400 mb-1">Cuentas Bancarias / Medios de Pago</p>
+          <p id="lblDatosPagoFinal" class="text-sm font-medium text-slate-800"></p>
+        </div>
+
+        <a id="btnDescargarUtiles" href="#" target="_blank" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-3.5 rounded-xl shadow-md transition">
+          <i class="fas fa-file-pdf text-xl"></i> Descargar Lista de Útiles del Grado
+        </a>
+      </div>
+
     </section>
+  </main>
 
-    <!-- MÓDULO DE BASE DE DATOS EN TIEMPO REAL -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    let codigoActual = "";
 
-        // =========================================================================
-        // CLAVES DE FIREBASE CONECTADAS PARA GITHUB PAGES (clausura-e9aa8)
-        const myGitHubFirebaseConfig = {
-            apiKey: "AIzaSyBUYA2WINeD64FWDhrz48TFp0BtcMQnLN4",
-            authDomain: "clausura-e9aa8.firebaseapp.com",
-            projectId: "clausura-e9aa8",
-            storageBucket: "clausura-e9aa8.firebasestorage.app",
-            messagingSenderId: "677117111076",
-            appId: "1:677117111076:web:05e8a043ea4167747d61b1"
-        };
-        // =========================================================================
+    function mostrarModal(titulo, mensaje, tipo = "info") {
+      const iconBox = document.getElementById('modalIconBox');
+      if (tipo === "error") {
+        iconBox.className = "w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+      } else if (tipo === "success") {
+        iconBox.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-check-circle"></i>';
+      } else {
+        iconBox.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-info-circle"></i>';
+      }
+      document.getElementById('modalTitle').innerText = titulo;
+      document.getElementById('modalMsg').innerText = mensaje;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dcolores-clausura-2026';
-        let db = null;
-        let isListening = false;
+    function cerrarModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
 
-        function setCloudStatus(text, isOk) {
-            const badge = document.getElementById('cloud-status-badge');
-            if (!badge) return;
-            badge.textContent = text;
-            badge.className = isOk
-                ? "text-[11px] bg-emerald-900/50 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold"
-                : "text-[11px] bg-red-900/70 text-red-100 px-2.5 py-0.5 rounded-full font-bold";
+    function toggleLoader(show, texto = "Procesando solicitud...") {
+      document.getElementById('loaderText').innerText = texto;
+      document.getElementById('loader').classList.toggle('hidden', !show);
+    }
+
+    function toggleOtrosRecojo() {
+      const val = document.querySelector('input[name="autorizacionRecojo"]:checked').value;
+      document.getElementById('boxOtrosRecojo').classList.toggle('hidden', val !== "Otros");
+    }
+
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const cod = params.get('codigo');
+      if (cod) {
+        document.getElementById('inputCodigo').value = cod;
+        validarCodigo();
+      }
+    };
+
+    async function validarCodigo() {
+      const codigo = document.getElementById('inputCodigo').value.trim();
+      if (!codigo) return mostrarModal("Código requerido", "Por favor ingresa el código enviado por dirección.", "info");
+      toggleLoader(true, "Validando código de vacante...");
+      try {
+        const res = await fetch(`${API_URL}?action=validarCodigo&codigo=${encodeURIComponent(codigo)}`);
+        const data = await res.json();
+        toggleLoader(false);
+        if (!data.success) return mostrarModal("Código no válido", data.message, "error");
+
+        codigoActual = codigo.toUpperCase();
+        document.getElementById('navColegio').innerText = data.colegio;
+
+        if (data.estado === "RESERVADO") {
+          document.getElementById('lblGradoAsignado').innerText = `${data.grado} - ${data.nivel}`;
+          document.getElementById('lblCodigoActivo').innerText = codigoActual;
+          document.getElementById('lblDatosPagoPre').innerText = data.datosPago;
+          document.getElementById('pasoCodigo').classList.add('hidden');
+          document.getElementById('pasoFormulario').classList.remove('hidden');
+        } else {
+          document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
+          const btnUtiles = document.getElementById('btnDescargarUtiles');
+          if (data.linkUtiles && data.linkUtiles !== "#") {
+            btnUtiles.href = data.linkUtiles;
+            btnUtiles.classList.remove('hidden');
+          } else {
+            btnUtiles.classList.add('hidden');
+          }
+          document.getElementById('pasoCodigo').classList.add('hidden');
+          document.getElementById('pasoFinal').classList.remove('hidden');
         }
+      } catch (e) {
+        toggleLoader(false);
+        mostrarModal("Error de conexión", "No se pudo conectar con el servidor. Intenta nuevamente.", "error");
+      }
+    }
 
-        async function initCloudStorage() {
-            try {
-                let firebaseConfig = null;
-                if (typeof __firebase_config !== 'undefined') {
-                    firebaseConfig = JSON.parse(__firebase_config);
-                } else {
-                    firebaseConfig = myGitHubFirebaseConfig;
-                }
+    async function leerArchivo(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp && inp.files.length > 0) {
+        const file = inp.files[0];
+        const b64 = await toBase64(file);
+        return { b64, name: file.name };
+      }
+      return { b64: "", name: "" };
+    }
 
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
+    async function enviarMatricula(e) {
+      e.preventDefault();
+      toggleLoader(true, "Subiendo documentos y guardando ficha... Esto puede tomar unos segundos.");
 
-                setCloudStatus("🟢 Conectado en vivo", true);
+      try {
+        const fotoAlumno = await leerArchivo('alumnoFoto');
+        const fotoPadre = await leerArchivo('padreFotoDni');
+        const fotoMadre = await leerArchivo('madreFotoDni');
+        const fotoApod = await leerArchivo('apodFotoDni');
+        const dniFrente = await leerArchivo('docDniFrente');
+        const dniPost = await leerArchivo('docDniPost');
+        const vacunas = await leerArchivo('docVacunas');
+        const voucher = await leerArchivo('fVoucher');
 
-                if (new URLSearchParams(window.location.search).get('admin') === 'true') {
-                    window.startAdminListener();
-                }
-            } catch (err) {
-                console.error("Error inicializando almacenamiento:", err);
-                setCloudStatus("⚠️ Error: " + (err.code || "Conexión"), false);
-            }
-        }
+        const ficha = {
+          alumnoApPat: document.getElementById('alumnoApPat').value.trim(),
+          alumnoApMat: document.getElementById('alumnoApMat').value.trim(),
+          alumnoNombres: document.getElementById('alumnoNombres').value.trim(),
+          alumnoDni: document.getElementById('alumnoDni').value.trim(),
+          alumnoFotoB64: fotoAlumno.b64,
+          alumnoFotoName: fotoAlumno.name,
+          alumnoSexo: document.getElementById('alumnoSexo').value,
+          alumnoFechaNac: document.getElementById('alumnoFechaNac').value,
+          alumnoDistrito: document.getElementById('alumnoDistrito').value.trim(),
+          alumnoDireccion: document.getElementById('alumnoDireccion').value.trim(),
 
-        // Guardar confirmación en la nube
-        window.saveConfirmationToCloud = async function(data) {
-            if (!db) return;
-            try {
-                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'confirmaciones_clausura_2026');
-                await addDoc(colRef, {
-                    ...data,
-                    createdAt: Date.now()
-                });
-            } catch (err) {
-                console.error("Error guardando confirmación:", err);
-            }
+          padreDni: document.getElementById('padreDni').value.trim(),
+          padreApPat: document.getElementById('padreApPat').value.trim(),
+          padreApMat: document.getElementById('padreApMat').value.trim(),
+          padreNombres: document.getElementById('padreNombres').value.trim(),
+          padreDireccion: document.getElementById('padreDireccion').value.trim(),
+          padreWhatsapp: document.getElementById('padreWhatsapp').value.trim(),
+          padreEmail: document.getElementById('padreEmail').value.trim(),
+          padreFotoDniB64: fotoPadre.b64,
+          padreFotoDniName: fotoPadre.name,
+
+          madreDni: document.getElementById('madreDni').value.trim(),
+          madreApPat: document.getElementById('madreApPat').value.trim(),
+          madreApMat: document.getElementById('madreApMat').value.trim(),
+          madreNombres: document.getElementById('madreNombres').value.trim(),
+          madreDireccion: document.getElementById('madreDireccion').value.trim(),
+          madreWhatsapp: document.getElementById('madreWhatsapp').value.trim(),
+          madreEmail: document.getElementById('madreEmail').value.trim(),
+          madreFotoDniB64: fotoMadre.b64,
+          madreFotoDniName: fotoMadre.name,
+
+          apodDni: document.getElementById('apodDni').value.trim(),
+          apodApPat: document.getElementById('apodApPat').value.trim(),
+          apodApMat: document.getElementById('apodApMat').value.trim(),
+          apodNombres: document.getElementById('apodNombres').value.trim(),
+          apodDireccion: document.getElementById('apodDireccion').value.trim(),
+          apodWhatsapp: document.getElementById('apodWhatsapp').value.trim(),
+          apodEmail: document.getElementById('apodEmail').value.trim(),
+          apodFotoDniB64: fotoApod.b64,
+          apodFotoDniName: fotoApod.name,
+
+          docDniFrenteB64: dniFrente.b64,
+          docDniFrenteName: dniFrente.name,
+          docDniPostB64: dniPost.b64,
+          docDniPostName: dniPost.name,
+          docVacunasB64: vacunas.b64,
+          docVacunasName: vacunas.name,
+
+          emergenciaTel: document.getElementById('emergenciaTel').value.trim(),
+          emergenciaNombre: document.getElementById('emergenciaNombre').value.trim(),
+          emergenciaParentesco: document.getElementById('emergenciaParentesco').value.trim(),
+          autorizacionRecojo: document.querySelector('input[name="autorizacionRecojo"]:checked').value,
+          autorizacionOtros: document.getElementById('autorizacionOtros').value.trim(),
+
+          voucherB64: voucher.b64,
+          voucherName: voucher.name
         };
 
-        // Eliminar una confirmación individual
-        window.deleteSingleConfirmation = async function(id) {
-            if (!db || !id) return;
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'confirmaciones_clausura_2026', id);
-                await deleteDoc(docRef);
-            } catch (err) {
-                console.error("Error eliminando registro:", err);
-            }
-        };
-
-        // Eliminar todas las confirmaciones de prueba
-        window.deleteAllConfirmations = async function() {
-            if (!db || !window.allConfirmations) return;
-            try {
-                for (const item of window.allConfirmations) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'confirmaciones_clausura_2026', item.id);
-                    await deleteDoc(docRef);
-                }
-            } catch (err) {
-                console.error("Error limpiando registros:", err);
-            }
-        };
-
-        // Escuchar lista en tiempo real para la directora
-        window.startAdminListener = function() {
-            if (!db || isListening) return;
-            isListening = true;
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'confirmaciones_clausura_2026');
-            onSnapshot(colRef, (snapshot) => {
-                setCloudStatus("🟢 Conectado en vivo", true);
-                const list = [];
-                snapshot.forEach((docSnap) => {
-                    list.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                window.allConfirmations = list;
-                if (typeof window.renderAdminTable === 'function') {
-                    window.renderAdminTable();
-                }
-            }, (error) => {
-                console.error("Error leyendo confirmaciones:", error);
-                isListening = false;
-                setCloudStatus("🔴 Error de permisos: " + error.code, false);
-            });
-        };
-
-        initCloudStorage();
-    </script>
-
-    <script>
-        // --- DETECCIÓN AUTOMÁTICA DE MODO DIRECCIÓN (?admin=true) ---
-        window.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('admin') === 'true') {
-                document.getElementById('envelope-screen').style.display = 'none';
-                document.getElementById('main-content').style.display = 'none';
-                document.getElementById('admin-panel').classList.remove('hidden');
-            }
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "completarMatricula", codigo: codigoActual, ficha })
         });
+        const data = await res.json();
+        toggleLoader(false);
 
-        function verifyAdminPass(e) {
-            e.preventDefault();
-            const pass = document.getElementById('admin-password').value.trim();
-            if (pass === 'dcolores2026') {
-                document.getElementById('admin-login-box').classList.add('hidden');
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-                if (typeof window.startAdminListener === 'function') {
-                    window.startAdminListener();
-                }
-                renderAdminTable();
-            } else {
-                document.getElementById('admin-error').classList.remove('hidden');
-            }
+        if (data.success) {
+          document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
+          const btnUtiles = document.getElementById('btnDescargarUtiles');
+          if (data.linkUtiles && data.linkUtiles !== "#") {
+            btnUtiles.href = data.linkUtiles;
+            btnUtiles.classList.remove('hidden');
+          } else {
+            btnUtiles.classList.add('hidden');
+          }
+          document.getElementById('pasoFormulario').classList.add('hidden');
+          document.getElementById('pasoFinal').classList.remove('hidden');
+        } else {
+          mostrarModal("Error al guardar", data.message, "error");
         }
+      } catch (err) {
+        toggleLoader(false);
+        mostrarModal("Error de envío", "Ocurrió un problema al subir los archivos. Verifica tu conexión.", "error");
+      }
+    }
 
-        function renderAdminTable() {
-            const tbody = document.getElementById('admin-table-body');
-            if (!tbody) return;
-
-            const filter = document.getElementById('filter-classroom').value;
-            const data = (window.allConfirmations || []).filter(item =>
-                filter === 'TODAS' || item.classroom === filter
-            );
-
-            // Calcular estadísticas
-            let totalAdults = 0;
-            data.forEach(item => {
-                totalAdults += (item.guests && item.guests.startsWith('2')) ? 2 : 1;
-            });
-            document.getElementById('stat-families').textContent = data.length;
-            document.getElementById('stat-adults').textContent = totalAdults;
-            document.getElementById('stat-total').textContent = data.length + totalAdults;
-
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Aún no hay confirmaciones registradas en esta categoría.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = data.map((item, idx) => {
-                const dateStr = item.createdAt
-                    ? new Date(item.createdAt).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-                    : 'Reciente';
-                return `
-                    <tr class="hover:bg-emerald-50/50 transition">
-                        <td class="py-3 px-4 font-bold text-slate-400">${idx + 1}</td>
-                        <td class="py-3 px-4 font-bold text-slate-800">${item.student}</td>
-                        <td class="py-3 px-4"><span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">${item.classroom}</span></td>
-                        <td class="py-3 px-4 font-semibold text-emerald-700">${item.guests}</td>
-                        <td class="py-3 px-4 text-xs text-slate-500">${dateStr}</td>
-                        <td class="py-3 px-4 text-center">
-                            <button type="button" onclick="deleteSingleConfirmation('${item.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition cursor-pointer" title="Borrar prueba">
-                                🗑️
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function openClearModal() {
-            document.getElementById('clear-modal').classList.remove('hidden');
-        }
-        function closeClearModal() {
-            document.getElementById('clear-modal').classList.add('hidden');
-        }
-        async function confirmClearAll() {
-            closeClearModal();
-            if (typeof window.deleteAllConfirmations === 'function') {
-                await window.deleteAllConfirmations();
-            }
-        }
-
-        function exportCSV() {
-            const data = window.allConfirmations || [];
-            if (data.length === 0) return;
-            let csv = "N°,Alumno,Aulita,Asistentes,Fecha\n";
-            data.forEach((item, i) => {
-                const fecha = item.createdAt ? new Date(item.createdAt).toLocaleString('es-PE') : '';
-                csv += `${i + 1},"${item.student}","${item.classroom}","${item.guests}","${fecha}"\n`;
-            });
-            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Confirmados_Clausura_Dcolores_2026.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        // --- 0. GENERADOR DE COPOS DE NIEVE NAVIDEÑOS ---
-        function createSnowflakes() {
-            const container = document.getElementById('snow-container');
-            if (!container) return;
-            const flakes = ['❄️', '❅', '❆', '✨'];
-            for (let i = 0; i < 20; i++) {
-                const flake = document.createElement('div');
-                flake.className = 'snowflake';
-                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-                flake.style.left = Math.random() * 100 + 'vw';
-                flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
-                flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
-                flake.style.animationDelay = (Math.random() * 5) + 's';
-                container.appendChild(flake);
-            }
-        }
-        window.addEventListener('DOMContentLoaded', createSnowflakes);
-
-        // --- 1. LÓGICA DE APERTURA Y CONFETI ---
-        let isMusicPlaying = false;
-
-        function openInvitation() {
-            const envelope = document.getElementById('envelope-screen');
-            const mainContent = document.getElementById('main-content');
-            const musicBtn = document.getElementById('music-toggle');
-
-            // Asegurar posición superior antes de mostrar la tarjeta
-            window.scrollTo(0, 0);
-
-            // Animación de salida del sobre
-            envelope.classList.add('envelope-opened');
-            
-            // Mostrar contenido principal desde la parte superior
-            mainContent.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                mainContent.classList.remove('opacity-0');
-                window.scrollTo(0, 0);
-            });
-
-            setTimeout(() => {
-                envelope.style.display = 'none';
-            }, 600);
-
-            // Mostrar botón de música e iniciar canción de fondo de forma asíncrona
-            musicBtn.classList.remove('hidden');
-            musicBtn.classList.add('flex');
-            setTimeout(() => startMusic(), 150);
-
-            // Lanzar confeti festivo
-            launchConfetti();
-        }
-
-        function launchConfetti() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 90,
-                    spread: 75,
-                    origin: { y: 0.6 },
-                    colors: ['#DC2626', '#16A34A', '#F59E0B', '#FFFFFF', '#EC4899']
-                });
-            }
-        }
-
-        // --- 2. MÚSICA DE FONDO DESDE DROPBOX ---
-        function startMusic() {
-            const audio = document.getElementById('bg-music');
-            if (!audio) return;
-            audio.volume = 0.65;
-            audio.play().then(() => {
-                isMusicPlaying = true;
-                document.getElementById('music-icon').textContent = "🎵";
-            }).catch((e) => {
-                console.log("Audio en espera de interacción:", e);
-                isMusicPlaying = false;
-                document.getElementById('music-icon').textContent = "🔇";
-            });
-        }
-
-        function toggleMusic() {
-            const audio = document.getElementById('bg-music');
-            if (!audio) return;
-            if (!isMusicPlaying) {
-                startMusic();
-            } else {
-                audio.pause();
-                isMusicPlaying = false;
-                document.getElementById('music-icon').textContent = "🔇";
-            }
-        }
-
-        // --- 3. CUENTA REGRESIVA AL 18 DE DICIEMBRE 2026 A LAS 10:00 AM ---
-        function updateCountdown() {
-            const targetDate = new Date("December 18, 2026 10:00:00").getTime();
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-
-            if (distance < 0) {
-                document.getElementById("countdown").innerHTML = `
-                    <div class="col-span-4 py-2 font-fredoka font-bold text-xl text-pink-600">
-                        🎉 ¡Hoy es el gran día de la Clausura! 🎉
-                    </div>
-                `;
-                return;
-            }
-
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-            document.getElementById("days").textContent = String(days).padStart(2, '0');
-            document.getElementById("hours").textContent = String(hours).padStart(2, '0');
-            document.getElementById("minutes").textContent = String(minutes).padStart(2, '0');
-            document.getElementById("seconds").textContent = String(seconds).padStart(2, '0');
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
-
-        // --- 4. ACORDEÓN DEL PROGRAMA ---
-        function toggleProgram() {
-            const list = document.getElementById('program-list');
-            const arrow = document.getElementById('program-arrow');
-            list.classList.toggle('hidden');
-            arrow.style.transform = list.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
-        }
-
-        // --- 5. FORMULARIO RSVP CON GUARDADO Y WHATSAPP (987336628) ---
-        async function handleRSVP(e) {
-            e.preventDefault();
-            const student = document.getElementById('student-name').value.trim();
-            const classroom = document.getElementById('classroom').value;
-            const guests = document.getElementById('guests').value;
-
-            if (typeof window.saveConfirmationToCloud === 'function') {
-                await window.saveConfirmationToCloud({ student, classroom, guests });
-            }
-
-            const phone = "51987336628";
-            const waText = `🎄✨ *CONFIRMACIÓN DE ASISTENCIA - CLAUSURA 2026* ✨🎄\n🏫 *Pre Kinder D'colores College*\n\n👦👧 *Alumno(a):* ${student}\n🎨 *Aulita:* ${classroom}\n👨‍👩‍👧 *Asistentes:* ${guests}\n\n¡Confirmo nuestra asistencia para el viernes 18 de diciembre a las 10:00 AM en Bing Bong! 🎓🥳`;
-            const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(waText)}`;
-
-            document.getElementById('rsvp-form').classList.add('hidden');
-            const successBox = document.getElementById('rsvp-success');
-            successBox.classList.remove('hidden');
-            document.getElementById('whatsapp-direct-link').href = waUrl;
-
-            document.getElementById('rsvp-summary').innerHTML = `
-                ¡Gracias familia de <strong>${student}</strong> (${classroom})!<br>
-                Confirmado para: <strong>${guests}</strong>.<br>
-                Envía el mensaje en WhatsApp para finalizar tu registro.
-            `;
-
-            launchConfetti();
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }
-
-        function resetRSVP() {
-            document.getElementById('rsvp-success').classList.add('hidden');
-            document.getElementById('rsvp-form').classList.remove('hidden');
-        }
-
-        // --- 6. COPIAR INVITACIÓN PARA WHATSAPP ---
-        function shareInvitation() {
-            const inviteText = `🎓✨ *¡GRAN CLAUSURA AÑO ESCOLAR 2026!* ✨🎓\n🏫 *Pre Kinder D'colores College*\n\n¡Están cordialmente invitados a celebrar los logros de nuestros pequeños!\n📅 *Fecha:* Viernes 18 de Diciembre\n⏰ *Hora:* 10:00 AM\n📍 *Lugar:* Bing Bong (Cercado)\n\n¡Los esperamos con mucha alegría! 🎈🥳`;
-            
-            const tempInput = document.createElement("textarea");
-            tempInput.value = inviteText;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-
-            const feedback = document.getElementById('copy-feedback');
-            feedback.classList.remove('hidden');
-            setTimeout(() => feedback.classList.add('hidden'), 3500);
-        }
-    </script>
+    const toBase64 = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+  </script>
 </body>
 </html>
